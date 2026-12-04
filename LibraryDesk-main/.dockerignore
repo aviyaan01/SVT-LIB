@@ -1,0 +1,9 @@
+target/
+.git/
+.idea/
+.vscode/
+library.json
+library.json.bak
+test-library.json
+data/
+*.log

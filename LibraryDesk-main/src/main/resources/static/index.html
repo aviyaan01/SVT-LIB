@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LibraryDesk</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="navbar-brand">📚 LibraryDesk</div>
+    <div class="navbar-tabs" role="tablist" aria-label="Library sections">
+        <button class="tab-btn active" role="tab" id="tab-dashboard" aria-selected="true" aria-controls="dashboard" data-tab="dashboard">Dashboard</button>
+        <button class="tab-btn" role="tab" id="tab-books" aria-selected="false" aria-controls="books" data-tab="books">Books</button>
+        <button class="tab-btn" role="tab" id="tab-students" aria-selected="false" aria-controls="students" data-tab="students">Students</button>
+        <button class="tab-btn" role="tab" id="tab-issue" aria-selected="false" aria-controls="issue" data-tab="issue">Issue Book</button>
+        <button class="tab-btn" role="tab" id="tab-return" aria-selected="false" aria-controls="return" data-tab="return">Return Book</button>
+        <button class="tab-btn" role="tab" id="tab-records" aria-selected="false" aria-controls="records" data-tab="records">Issue Records</button>
+        <button class="tab-btn" role="tab" id="tab-history" aria-selected="false" aria-controls="history" data-tab="history">History</button>
+    </div>
+    <div class="navbar-user">
+        <span id="currentUserBadge" class="user-badge hidden"></span>
+        <button type="button" id="logoutBtn" class="btn-logout">Logout</button>
+    </div>
+</nav>
+
+<main class="content">
+
+    <!-- DASHBOARD -->
+    <section id="dashboard" class="tab-section active" role="tabpanel" aria-labelledby="tab-dashboard">
+        <div class="section-header">
+            <h2>Dashboard</h2>
+            <button class="btn-secondary" id="refreshDashboardBtn">↻ Refresh</button>
+        </div>
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+                <span class="stat-label">Total Books</span>
+                <span class="stat-value" id="statTotalBooks">—</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Available Copies</span>
+                <span class="stat-value" id="statTotalCopies">—</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Total Students</span>
+                <span class="stat-value" id="statTotalStudents">—</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Active Issues</span>
+                <span class="stat-value" id="statActiveIssues">—</span>
+            </div>
+            <div class="stat-card stat-card-danger">
+                <span class="stat-label">Overdue</span>
+                <span class="stat-value" id="statOverdueCount">—</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- BOOKS -->
+    <section id="books" class="tab-section" role="tabpanel" aria-labelledby="tab-books">
+        <div class="section-header">
+            <h2>Books</h2>
+            <button class="btn-primary" id="showAddBookForm">+ Add Book</button>
+        </div>
+
+        <input type="search" id="bookSearchInput" class="search-input" placeholder="Search by title, author, or ISBN..." aria-label="Search books">
+
+        <form id="addBookForm" class="form-card hidden">
+            <h3>Add New Book</h3>
+            <label class="field-label" for="bookTitle">Title</label>
+            <input type="text" id="bookTitle" placeholder="Title" required>
+            <label class="field-label" for="bookAuthor">Author</label>
+            <input type="text" id="bookAuthor" placeholder="Author" required>
+            <label class="field-label" for="bookIsbn">ISBN</label>
+            <input type="text" id="bookIsbn" placeholder="ISBN" required>
+            <label class="field-label" for="bookCopies">Copies Available</label>
+            <input type="number" id="bookCopies" placeholder="Copies Available" min="0" required>
+            <div class="form-actions">
+                <button type="submit" class="btn-primary" id="submitAddBook">Add Book</button>
+                <button type="button" class="btn-secondary" id="cancelAddBook">Cancel</button>
+            </div>
+        </form>
+
+        <table class="data-table" id="booksTable">
+            <thead>
+            <tr>
+                <th class="sortable" data-table="books" data-sort="title" tabindex="0" aria-sort="none">Title <span class="sort-indicator"></span></th>
+                <th class="sortable" data-table="books" data-sort="author" tabindex="0" aria-sort="none">Author <span class="sort-indicator"></span></th>
+                <th class="sortable" data-table="books" data-sort="isbn" tabindex="0" aria-sort="none">ISBN <span class="sort-indicator"></span></th>
+                <th class="sortable" data-table="books" data-sort="copiesAvailable" tabindex="0" aria-sort="none">Copies Available <span class="sort-indicator"></span></th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody id="booksTableBody"></tbody>
+        </table>
+        <div class="pagination" id="booksPagination"></div>
+    </section>
+
+    <!-- STUDENTS -->
+    <section id="students" class="tab-section" role="tabpanel" aria-labelledby="tab-students">
+        <div class="section-header">
+            <h2>Students</h2>
+            <button class="btn-primary" id="showAddStudentForm">+ Add Student</button>
+        </div>
+
+        <input type="search" id="studentSearchInput" class="search-input" placeholder="Search by student ID or name..." aria-label="Search students">
+
+        <form id="addStudentForm" class="form-card hidden">
+            <h3>Add New Student</h3>
+            <label class="field-label" for="studentIdInput">Student ID</label>
+            <input type="text" id="studentIdInput" placeholder="Student ID" required>
+            <label class="field-label" for="studentNameInput">Student Name</label>
+            <input type="text" id="studentNameInput" placeholder="Student Name" required>
+            <div class="form-actions">
+                <button type="submit" class="btn-primary" id="submitAddStudent">Add Student</button>
+                <button type="button" class="btn-secondary" id="cancelAddStudent">Cancel</button>
+            </div>
+        </form>
+
+        <table class="data-table" id="studentsTable">
+            <thead>
+            <tr>
+                <th class="sortable" data-table="students" data-sort="studentId" tabindex="0" aria-sort="none">Student ID <span class="sort-indicator"></span></th>
+                <th class="sortable" data-table="students" data-sort="studentName" tabindex="0" aria-sort="none">Student Name <span class="sort-indicator"></span></th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody id="studentsTableBody"></tbody>
+        </table>
+        <div class="pagination" id="studentsPagination"></div>
+    </section>
+
+    <!-- ISSUE BOOK -->
+    <section id="issue" class="tab-section" role="tabpanel" aria-labelledby="tab-issue">
+        <h2>Issue a Book</h2>
+        <form id="issueForm" class="form-card">
+            <label class="field-label" for="issueIsbn">Select Book</label>
+            <input type="text" id="issueIsbn" list="issueBooksList" placeholder="Search book by title or ISBN..." autocomplete="off" required>
+            <datalist id="issueBooksList"></datalist>
+
+            <label class="field-label" for="issueStudentId">Select Student</label>
+            <input type="text" id="issueStudentId" list="issueStudentsList" placeholder="Search student by name or ID..." autocomplete="off" required>
+            <datalist id="issueStudentsList"></datalist>
+
+            <button type="submit" class="btn-primary" id="submitIssue">Issue Book</button>
+        </form>
+        <div id="issueResultCard" class="result-card hidden"></div>
+    </section>
+
+    <!-- RETURN BOOK -->
+    <section id="return" class="tab-section" role="tabpanel" aria-labelledby="tab-return">
+        <h2>Return a Book</h2>
+        <form id="returnForm" class="form-card">
+            <label class="field-label" for="returnStudentId">Select Student</label>
+            <input type="text" id="returnStudentId" list="returnStudentsList" placeholder="Search student by name or ID..." autocomplete="off" required>
+            <datalist id="returnStudentsList"></datalist>
+
+            <label class="field-label" for="returnIsbn">Select Issued Book</label>
+            <input type="text" id="returnIsbn" list="returnBooksList" placeholder="Select a student first or search ISBN..." autocomplete="off" required>
+            <datalist id="returnBooksList"></datalist>
+            <p class="helper-text" id="returnBookHelper">Pick a student to see their currently issued books.</p>
+
+            <button type="submit" class="btn-primary" id="submitReturn">Return Book</button>
+        </form>
+        <div id="returnResultCard" class="result-card hidden"></div>
+    </section>
+
+    <!-- ISSUE RECORDS -->
+    <section id="records" class="tab-section" role="tabpanel" aria-labelledby="tab-records">
+        <div class="section-header">
+            <h2>Active Issue Records</h2>
+            <div class="filter-group" role="group" aria-label="Filter issue records">
+                <button class="btn-filter active" data-filter="all" id="filterAllRecords">All</button>
+                <button class="btn-filter" data-filter="overdue" id="filterOverdueRecords">Overdue</button>
+            </div>
+        </div>
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th>Book Title</th>
+                <th>ISBN</th>
+                <th>Student</th>
+                <th>Issue Date</th>
+                <th>Due Date</th>
+                <th>Status</th>
+            </tr>
+            </thead>
+            <tbody id="recordsTableBody"></tbody>
+        </table>
+    </section>
+
+    <!-- HISTORY -->
+    <section id="history" class="tab-section" role="tabpanel" aria-labelledby="tab-history">
+        <div class="section-header">
+            <h2>Return History</h2>
+        </div>
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th>Book Title</th>
+                <th>ISBN</th>
+                <th>Student</th>
+                <th>Issue Date</th>
+                <th>Due Date</th>
+                <th>Returned Date</th>
+            </tr>
+            </thead>
+            <tbody id="historyTableBody"></tbody>
+        </table>
+    </section>
+
+</main>
+
+<!-- EDIT MODAL -->
+<div id="editModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal-card">
+        <h3 id="editModalTitle">Edit</h3>
+        <form id="editModalForm">
+            <div id="editModalFields"></div>
+            <div class="form-actions">
+                <button type="submit" class="btn-primary" id="editModalSave">Save Changes</button>
+                <button type="button" class="btn-secondary" id="editModalCancel">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-card">
+        <h3 id="confirmModalTitle">Confirm Action</h3>
+        <p id="confirmModalMessage" class="confirm-message"></p>
+        <div class="form-actions">
+            <button type="button" class="btn-danger" id="confirmModalOk">Delete</button>
+            <button type="button" class="btn-secondary" id="confirmModalCancel">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<!-- TOASTS -->
+<div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+<script src="script.js"></script>
+</body>
+</html>

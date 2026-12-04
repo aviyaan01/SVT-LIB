@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - LibraryDesk</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="navbar-brand">📚 LibraryDesk</div>
+</nav>
+
+<main class="content login-container">
+    <form class="form-card login-card" method="post" action="/login" id="loginForm">
+        <h2>Sign In</h2>
+        <div id="loginBanner" class="auth-banner hidden"></div>
+
+        <input type="hidden" name="_csrf" id="csrfInput">
+
+        <label class="field-label" for="username">Username</label>
+        <input type="text" id="username" name="username" placeholder="Enter username" autocomplete="username" required autofocus>
+
+        <label class="field-label" for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="Enter password" autocomplete="current-password" required>
+
+        <button type="submit" class="btn-primary btn-full">Sign In</button>
+    </form>
+</main>
+
+<script>
+    (function () {
+        const params = new URLSearchParams(window.location.search);
+        const banner = document.getElementById("loginBanner");
+        if (params.get("error") === "true") {
+            banner.textContent = "Invalid username or password.";
+            banner.className = "auth-banner auth-banner-error";
+        } else if (params.get("logout") === "true") {
+            banner.textContent = "You have been signed out.";
+            banner.className = "auth-banner auth-banner-info";
+        }
+
+        function getCookie(name) {
+            const match = document.cookie.split("; ").find(row => row.startsWith(name + "="));
+            return match ? decodeURIComponent(match.split("=")[1]) : "";
+        }
+
+        const csrfInput = document.getElementById("csrfInput");
+        const token = getCookie("XSRF-TOKEN");
+        if (token) {
+            csrfInput.value = token;
+        } else {
+            fetch("/api/auth/csrf", { credentials: "same-origin" })
+                .then(res => res.ok ? res.json() : null)
+                .then(data => {
+                    if (data && data.token) {
+                        csrfInput.value = data.token;
+                    }
+                })
+                .catch(() => {});
+        }
+    })();
+</script>
+</body>
+</html>
