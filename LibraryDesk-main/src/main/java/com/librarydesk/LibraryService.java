@@ -30,7 +30,6 @@ public class LibraryService {
     private Library library;
     private LibraryRepository repository;
 
-    @Value("${library.file-path:library.json}")
     private String filePath = "library.json";
 
     @Value("${library.max-books-per-student:3}")
@@ -42,13 +41,12 @@ public class LibraryService {
     @Value("${library.loan-period-days:14}")
     private int defaultLoanPeriodDays = 14;
 
-    @Autowired
     public LibraryService() {
-        this.library = new Library();
-        this.repository = new LibraryRepository(this.filePath);
+        this("library.json");
     }
 
-    public LibraryService(String filePath) {
+    @Autowired
+    public LibraryService(@Value("${library.file-path:${library.file:library.json}}") String filePath) {
         this.filePath = filePath;
         this.library = new Library();
         this.repository = new LibraryRepository(filePath);
@@ -100,7 +98,7 @@ public class LibraryService {
         book.setIsbn(isbn);
 
         for (Book existingBook : library.getBooks()) {
-            if (existingBook.getIsbn().equals(isbn)) {
+            if (isbn.equals(existingBook.getIsbn())) {
                 throw new DuplicateException("Book with this ISBN already exists.");
             }
         }
@@ -166,7 +164,7 @@ public class LibraryService {
         student.setStudentName(studentName);
 
         for (Student existingStudent : library.getStudents()) {
-            if (existingStudent.getStudentId().equals(studentId)) {
+            if (studentId.equals(existingStudent.getStudentId())) {
                 throw new DuplicateException("Student with this ID already exists.");
             }
         }
@@ -227,6 +225,9 @@ public class LibraryService {
     }
 
     public synchronized List<IssueRecord> getOverdueIssues(LocalDate asOfDate) {
+        if (asOfDate == null) {
+            throw new ValidationException("As-of date cannot be null.");
+        }
         List<IssueRecord> overdue = new ArrayList<>();
         for (IssueRecord record : library.getIssueRecords()) {
             if (record.getDueDate() != null && asOfDate.isAfter(record.getDueDate())) {
@@ -368,6 +369,9 @@ public class LibraryService {
     public synchronized ReturnResult returnBookWithDetails(String isbn, String studentId, LocalDate returnDate) {
         String cleanIsbn = requireNonBlank(isbn, "Book ISBN cannot be empty.");
         String cleanStudentId = requireNonBlank(studentId, "Student ID cannot be empty.");
+        if (returnDate == null) {
+            throw new ValidationException("Return date cannot be null.");
+        }
 
         Book book = findBookOrThrow(cleanIsbn);
         findStudentOrThrow(cleanStudentId);

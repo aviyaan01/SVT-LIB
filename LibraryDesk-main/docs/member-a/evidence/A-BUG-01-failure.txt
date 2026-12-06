@@ -1,0 +1,20 @@
+Command: mvn -B test -Dtest=LibraryServiceWhiteBoxTest
+Date: 2026-12-05T13:44:20+06:00
+
+[INFO] Running com.librarydesk.whitebox.LibraryServiceWhiteBoxTest
+[ERROR] Tests run: 38, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.819 s <<< FAILURE! -- in com.librarydesk.whitebox.LibraryServiceWhiteBoxTest
+[ERROR] com.librarydesk.whitebox.LibraryServiceWhiteBoxTest.wb03_returnBookNullReturnDate -- Time elapsed: 0.016 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Unexpected exception type thrown, expected: <com.librarydesk.exception.ValidationException> but was: <java.lang.NullPointerException>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:67)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:35)
+	at org.junit.jupiter.api.Assertions.assertThrows(Assertions.java:3128)
+	at com.librarydesk.whitebox.LibraryServiceWhiteBoxTest.wb03_returnBookNullReturnDate(LibraryServiceWhiteBoxTest.java:84)
+Caused by: java.lang.NullPointerException: temporal
+	at java.base/java.util.Objects.requireNonNull(Objects.java:259)
+	at java.base/java.time.LocalDate.from(LocalDate.java:399)
+	at java.base/java.time.LocalDate.until(LocalDate.java:1625)
+	at java.base/java.time.temporal.ChronoUnit.between(ChronoUnit.java:272)
+	at com.librarydesk.LibraryService.returnBookWithDetails(LibraryService.java:378)
+	at com.librarydesk.LibraryService.returnBook(LibraryService.java:410)
+	at com.librarydesk.whitebox.LibraryServiceWhiteBoxTest.lambda$wb03_returnBookNullReturnDate$2(LibraryServiceWhiteBoxTest.java:85)

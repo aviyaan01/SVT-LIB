@@ -4,6 +4,7 @@ import com.librarydesk.model.Book;
 import com.librarydesk.model.IssueRecord;
 import com.librarydesk.model.Student;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import org.springframework.http.HttpStatus;
@@ -135,7 +136,7 @@ public class LibraryController {
     }
 
     public record SettingsRequest(
-            @Min(value = 0, message = "Late fee per day cannot be negative.") double lateFeePerDay,
+            @DecimalMin(value = "0.0", message = "Late fee per day cannot be negative.") double lateFeePerDay,
             @Min(value = 1, message = "Loan period days must be at least 1.") int loanPeriodDays,
             @Min(value = 1, message = "Max books per student must be at least 1.") int maxBooksPerStudent
     ) {}

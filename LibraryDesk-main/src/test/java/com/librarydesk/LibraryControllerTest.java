@@ -118,7 +118,9 @@ public class LibraryControllerTest {
                                   "studentName": "Ravi"
                                 }
                                 """))
-                .andExpect(status().isConflict());
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.message").value("Student with this ID already exists."));
 
         mockMvc.perform(get("/api/students"))
                 .andExpect(status().isOk())
@@ -144,7 +146,9 @@ public class LibraryControllerTest {
                                   "studentName": "Nobody"
                                 }
                                 """))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.message").value("Student not found"));
     }
 
     @Test
@@ -174,10 +178,18 @@ public class LibraryControllerTest {
         mockMvc.perform(post("/api/issue").with(csrf())
                         .param("isbn", "ISBN001")
                         .param("studentId", "S001"))
-                .andExpect(status().isConflict());
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.message").value("This book is already issued to this student."));
 
-        mockMvc.perform(delete("/api/books/ISBN001").with(csrf())).andExpect(status().isBadRequest());
-        mockMvc.perform(delete("/api/students/S001").with(csrf())).andExpect(status().isBadRequest());
+        mockMvc.perform(delete("/api/books/ISBN001").with(csrf()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value("Cannot delete book while copies are currently issued."));
+        mockMvc.perform(delete("/api/students/S001").with(csrf()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value("Cannot delete student with active book issues."));
 
         mockMvc.perform(get("/api/issues"))
                 .andExpect(status().isOk())

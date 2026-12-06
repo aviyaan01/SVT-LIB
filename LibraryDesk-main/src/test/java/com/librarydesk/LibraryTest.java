@@ -137,15 +137,17 @@ public class LibraryTest {
         service.setLoanPeriodDays(14);
 
         service.issueBook(book, student);
-        LocalDate returnDate = LocalDate.now().plusDays(17);
+        LocalDate dueDate = service.getAllIssueRecords().get(0).getDueDate();
+        LocalDate returnDate = dueDate.plusDays(3);
 
         double defaultFee = service.returnBook(book, student, returnDate);
-        assertEquals(15.0, defaultFee);
+        assertEquals(15.0, defaultFee, 0.001);
 
         service.setLateFeePerDay(10.0);
         service.issueBook(book, student);
-        double customFee = service.returnBook(book, student, returnDate);
-        assertEquals(30.0, customFee);
+        LocalDate secondDueDate = service.getAllIssueRecords().get(0).getDueDate();
+        double customFee = service.returnBook(book, student, secondDueDate.plusDays(3));
+        assertEquals(30.0, customFee, 0.001);
     }
 
     @Test
@@ -219,8 +221,9 @@ public class LibraryTest {
         service.addStudent(s1);
 
         service.issueBook("ISBN001", "S001");
-        assertEquals(0, service.getOverdueIssues(LocalDate.now()).size());
-        assertEquals(1, service.getOverdueIssues(LocalDate.now().plusDays(15)).size());
+        LocalDate dueDate = service.getAllIssueRecords().get(0).getDueDate();
+        assertEquals(0, service.getOverdueIssues(dueDate).size());
+        assertEquals(1, service.getOverdueIssues(dueDate.plusDays(1)).size());
 
         Map<String, Object> stats = service.getStats();
         assertEquals(2, stats.get("totalBooks"));
