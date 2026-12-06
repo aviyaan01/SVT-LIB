@@ -1,0 +1,9 @@
+title,author,isbn,copiesAvailable
+"  Clean Code  ","  Robert C. Martin  ","  978-0132350884  ",4
+Effective Java,Joshua Bloch,978-0134685991,3
+"  Design Patterns  ",Erich Gamma," 978-0201633610 ",2
+Refactoring,Martin Fowler,978-0134757599,5
+The Pragmatic Programmer,"  David Thomas  ",978-0135957059,1
+Domain-Driven Design,Eric Evans,"  978-0321125217  ",0
+Head First Design Patterns,Eric Freeman,978-0596007126,6
+Test Driven Development,Kent Beck,978-0321146533,3
